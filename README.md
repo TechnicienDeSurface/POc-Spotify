@@ -76,21 +76,18 @@ python main.py
 spotify-api-project/
 │
 ├── src/
-│   ├── api/
-│   │   └── spotify.js          # Module API Spotify
-│   ├── auth/
-│   │   └── authentication.js   # Gestion de l'authentification
-│   └── utils/
-│       └── helpers.js          # Fonctions utilitaires
+│   ├── counter.ts              # Gestion des compteurs
+│   ├── main.ts                 # Point d'entrée principal
+│   ├── script.ts               # Logique principale de l'application
+│   ├── style.css               # Styles de l'application
+│   └── typescript.svg          # Logo TypeScript
 │
-├── public/
-│   └── index.html              # Interface utilisateur
-│
-├── .env.example                # Exemple de configuration
-├── .gitignore
-├── package.json
+├── index.html                  # Page HTML principale
+├── package.json                # Dépendances du projet
+├── package-lock.json           # Verrouillage des versions
+├── tsconfig.json               # Configuration TypeScript
+├── .gitignore                  # Fichiers à ignorer par Git
 └── README.md
-```
 
 ## 🔐 Authentification
 
