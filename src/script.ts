@@ -14,6 +14,9 @@ if (!accessToken) {
       const followedArtists = await fetchFollowedArtists(accessToken);
       populateArtist(followedArtists);
       populateUI(profile);
+      const searchTracks = await fetchSearchTracks(accessToken);
+      populateTracks(searchTracks);
+      checkToken();
     }
   }
 } else {
@@ -21,15 +24,19 @@ if (!accessToken) {
   populateUI(profile);
   const followedArtists = await fetchFollowedArtists(accessToken);
   populateArtist(followedArtists);
+  const searchTracks = await fetchSearchTracks(accessToken);
+  populateTracks(searchTracks);
   checkToken();
 }
 
 async function checkToken() {
   const dateExpire = localStorage.getItem("date_expire");
 
-  if (Date.now() <= Number(dateExpire)) {
-    document.location.href="https://mentalworks.fr";
+  if (Date.now() >= Number(dateExpire)) {
+    document.location.href = "https://mentalworks.fr";
   }
+
+  localStorage.clear;
 }
 
 async function fetchProfile(code: string): Promise<UserProfile> {
@@ -139,12 +146,10 @@ function populateArtist(Artists: Artists) {
   artistsList.innerHTML = "";
 
   Artists.artists.items.forEach((artist) => {
-    // Récupération des données importantes
     const name = artist.name;
     const url = artist.external_urls.spotify;
     const image = artist.images[0]?.url || "placeholder.jpg"; // Première image (meilleure qualité)
 
-    // Création de l'élément HTML
     const li = document.createElement("li");
     li.innerHTML = `
       <img src="${image}" alt="${name}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">
@@ -153,6 +158,137 @@ function populateArtist(Artists: Artists) {
 
     artistsList.appendChild(li);
   });
+}
+
+async function fetchSearchTracks(code: string): Promise<TracksSearchResponse> {
+  const InputVar = params.get("search");
+  console.log(InputVar);
+
+  const result = await fetch(
+    `https://api.spotify.com/v1/search?q=${InputVar}&type=track&limit=20`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${code}` },
+    }
+  );
+
+  return await result.json();
+}
+
+// Fonction pour afficher les tracks
+function populateTracks(tracksResponse: TracksSearchResponse) {
+  const tracksList = document.getElementById("searchResults")!;
+  tracksList.innerHTML = "";
+
+  if (
+    !tracksResponse.tracks ||
+    !tracksResponse.tracks.items ||
+    tracksResponse.tracks.items.length === 0
+  ) {
+    tracksList.innerHTML = "<li>Aucun résultat trouvé</li>";
+    return;
+  }
+
+  tracksResponse.tracks.items.forEach((track) => {
+    const name = track.name;
+    const url = track.external_urls.spotify;
+    const image = track.album.images[0]?.url || "placeholder.jpg";
+    const artistNames = track.artists.map((artist) => artist.name).join(", ");
+    const albumName = track.album.name;
+
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <img src="${image}" alt="${name}" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px;">
+      <div style="flex: 1;">
+        <a href="${url}" target="_blank" style="font-weight: 600; font-size: 1rem; display: block; margin-bottom: 4px;">${name}</a>
+        <span>${artistNames}</span>
+        <span> • ${albumName}</span>
+      </div>
+    `;
+    tracksList.appendChild(li);
+  });
+}
+
+interface TracksSearchResponse {
+  tracks: {
+    items: Track[];
+    total: number;
+    limit: number;
+    offset: number;
+  };
+}
+
+// Interface pour un track individuel
+interface Track {
+  album: {
+    album_type: string;
+    total_tracks: number;
+    available_markets: string[];
+    external_urls: {
+      spotify: string;
+    };
+    href: string;
+    id: string;
+    images: Array<{
+      url: string;
+      height: number;
+      width: number;
+    }>;
+    name: string;
+    release_date: string;
+    release_date_precision: string;
+    restrictions?: {
+      reason: string;
+    };
+    type: "album";
+    uri: string;
+    artists: Array<{
+      external_urls: {
+        spotify: string;
+      };
+      href: string;
+      id: string;
+      name: string;
+      type: "artist";
+      uri: string;
+    }>;
+  };
+  artists: Array<{
+    external_urls: {
+      spotify: string;
+    };
+    href: string;
+    id: string;
+    name: string;
+    type: "artist";
+    uri: string;
+  }>;
+  available_markets: string[];
+  disc_number: number;
+  duration_ms: number;
+  explicit: boolean;
+  external_ids: {
+    isrc?: string;
+    ean?: string;
+    upc?: string;
+  };
+  external_urls: {
+    spotify: string;
+  };
+  href: string;
+  id: string;
+  is_playable?: boolean;
+  linked_from?: object;
+  restrictions?: {
+    reason: string;
+  };
+  name: string;
+  popularity: number;
+  preview_url: string | null;
+  track_number: number;
+  type: "track";
+  uri: string;
+  is_local: boolean;
 }
 
 interface Artists {

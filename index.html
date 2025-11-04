@@ -8,7 +8,6 @@
   </head>
   <body>
     <h1>Display your Spotify profile data</h1>
-
     <section id="profile">
       <h2>Logged in as <span id="displayName"></span></h2>
       <span id="avatar"></span>
@@ -20,26 +19,23 @@
         <li>Profile Image: <span id="imgUrl"></span></li>
       </ul>
     </section>
-
     <section id="followedArtists">
       <h2>Followed Artists</h2>
-      <ul id="artistsList">
-        
-      </ul>
+      <ul id="artistsList"></ul>
     </section>
-
     <section id="search-bar">
-        <form action="" method="GET">
-          <input type="text" name="search" placeholder="Entrer votre recherche ici" />
-          <input type="submit" value="Rechercher" />
+      <form action="" method="GET">
+        <input
+          type="text"
+          name="search"
+          placeholder="Search for artists, songs, or albums..."
+        />
+        <input type="submit" value="Search" />
       </form>
     </section>
-
     <section id="results">
       <h2>Search Results</h2>
-      <ul id="searchResults">
-        
-      </ul>
+      <ul id="searchResults"></ul>
     </section>
   </body>
 </html>
