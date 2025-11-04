@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <title>My Spotify Profile</title>
     <script src="src/script.ts" type="module"></script>
-    <link rel="stylesheet" href="src/style.css" />
+    <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+    <link rel="stylesheet" href="src/style.css"/>
   </head>
   <body>
     <h1>Display your Spotify profile data</h1>
@@ -36,6 +37,9 @@
     <section id="results">
       <h2>Search Results</h2>
       <ul id="searchResults"></ul>
+    </section>
+    <section id="iframe-spotify">
+      <div id="embed-iframe"></div>
     </section>
   </body>
 </html>

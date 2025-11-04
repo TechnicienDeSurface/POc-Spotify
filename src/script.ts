@@ -195,6 +195,7 @@ function populateTracks(tracksResponse: TracksSearchResponse) {
     const image = track.album.images[0]?.url || "placeholder.jpg";
     const artistNames = track.artists.map((artist) => artist.name).join(", ");
     const albumName = track.album.name;
+    const uri = track.uri;
 
     const li = document.createElement("li");
     li.innerHTML = `
@@ -205,8 +206,38 @@ function populateTracks(tracksResponse: TracksSearchResponse) {
         <span> • ${albumName}</span>
       </div>
     `;
+
+    li.addEventListener("click", () => {
+      if (window.loadSpotifyPlayer) {
+        window.loadSpotifyPlayer(uri);
+      } else {
+      }
+    });
+
     tracksList.appendChild(li);
   });
+}
+
+window.onSpotifyIframeApiReady = (IFrameAPI) => {
+  const playerElement = document.getElementById("embed-iframe");
+
+  function loadSpotifyPlayer(uri: string) {
+    const options = { uri };
+    const callback = (EmbedController: any) => {
+    };
+
+    IFrameAPI.createController(playerElement, options, callback);
+  }
+
+  window.loadSpotifyPlayer = loadSpotifyPlayer;
+};
+
+// Parce que TypeScript a décidé de bouder
+declare global {
+  interface Window {
+    loadSpotifyPlayer?: (uri: string) => void;
+    onSpotifyIframeApiReady?: (IFrameAPI: any) => void;
+  }
 }
 
 interface TracksSearchResponse {
